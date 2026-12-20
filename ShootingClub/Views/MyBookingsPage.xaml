@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ShootingClub.ViewModels"
+             xmlns:models="clr-namespace:ShootingClub.Models"
+             x:Class="ShootingClub.Views.MyBookingsPage"
+             x:DataType="vm:MyBookingsViewModel"
+             Title="Мои записи">
+    <CollectionView ItemsSource="{Binding Bookings}"
+                    Margin="16"
+                    EmptyView="Записей пока нет. Выберите услугу на вкладке «Услуги»">
+        <CollectionView.ItemsLayout>
+            <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+        </CollectionView.ItemsLayout>
+        <CollectionView.ItemTemplate>
+            <DataTemplate x:DataType="models:BookingInfo">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="{Binding ServiceName}" FontSize="18" FontAttributes="Bold" />
+                        <Label Text="{Binding DateText}" />
+                        <Label Text="{Binding InstructorName, StringFormat='Инструктор: {0}'}"
+                               Style="{StaticResource MutedLabel}" />
+                        <Label Text="{Binding StatusText, StringFormat='Статус: {0}'}"
+                               Style="{StaticResource MutedLabel}" />
+                        <Button Text="Отменить запись"
+                                Style="{StaticResource LinkButton}"
+                                HorizontalOptions="Start"
+                                IsVisible="{Binding CanCancel}"
+                                Command="{Binding CancelCommand, Source={RelativeSource AncestorType={x:Type vm:MyBookingsViewModel}}, x:DataType=vm:MyBookingsViewModel}"
+                                CommandParameter="{Binding .}" />
+                    </VerticalStackLayout>
+                </Border>
+            </DataTemplate>
+        </CollectionView.ItemTemplate>
+    </CollectionView>
+</ContentPage>

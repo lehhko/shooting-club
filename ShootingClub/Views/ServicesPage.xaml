@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ShootingClub.ViewModels"
+             xmlns:models="clr-namespace:ShootingClub.Models"
+             x:Class="ShootingClub.Views.ServicesPage"
+             x:DataType="vm:ServicesViewModel"
+             Title="Услуги">
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Выйти" Command="{Binding LogoutCommand}" />
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="Auto,*" Padding="16" RowSpacing="12">
+        <Label Text="{Binding Greeting}" Style="{StaticResource TitleLabel}" />
+
+        <CollectionView Grid.Row="1" ItemsSource="{Binding Services}">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="12" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:ClubService">
+                    <Border Style="{StaticResource Card}">
+                        <Border.GestureRecognizers>
+                            <!-- Команда находится в модели представления страницы, а не в услуге -->
+                            <TapGestureRecognizer
+                                Command="{Binding OpenCommand, Source={RelativeSource AncestorType={x:Type vm:ServicesViewModel}}, x:DataType=vm:ServicesViewModel}"
+                                CommandParameter="{Binding .}" />
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
+                            <Label Text="{Binding Summary}" Style="{StaticResource MutedLabel}" />
+                        </VerticalStackLayout>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ShootingClub.ViewModels"
+             xmlns:models="clr-namespace:ShootingClub.Models"
+             x:Class="ShootingClub.Views.BookingPage"
+             x:DataType="vm:BookingViewModel"
+             Title="Запись">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" Padding="16" RowSpacing="12">
+
+        <Label Text="{Binding Service.Name}" Style="{StaticResource TitleLabel}" />
+
+        <VerticalStackLayout Grid.Row="1">
+            <Label Text="Инструктор" Style="{StaticResource MutedLabel}" />
+            <Picker Title="Выберите инструктора"
+                    ItemsSource="{Binding Instructors}"
+                    ItemDisplayBinding="{Binding FullName, x:DataType=models:Instructor}"
+                    SelectedItem="{Binding SelectedInstructor}" />
+        </VerticalStackLayout>
+
+        <VerticalStackLayout Grid.Row="2">
+            <Label Text="Дата" Style="{StaticResource MutedLabel}" />
+            <DatePicker Format="dd.MM.yyyy"
+                        MinimumDate="{Binding MinDate}"
+                        MaximumDate="{Binding MaxDate}"
+                        Date="{Binding SelectedDate}" />
+        </VerticalStackLayout>
+
+        <Label Grid.Row="3" Text="Свободное время" Style="{StaticResource MutedLabel}" />
+
+        <CollectionView Grid.Row="4"
+                        ItemsSource="{Binding Slots}"
+                        SelectionMode="Single"
+                        SelectedItem="{Binding SelectedSlot}"
+                        EmptyView="На этот день свободного времени нет">
+            <CollectionView.ItemsLayout>
+                <GridItemsLayout Orientation="Vertical" Span="4"
+                                 HorizontalItemSpacing="8" VerticalItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:TimeSlot">
+                    <Grid HeightRequest="48">
+                        <!-- Выбранное время подсвечивается цветом -->
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroupList>
+                                <VisualStateGroup x:Name="CommonStates">
+                                    <VisualState x:Name="Normal">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="White" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                    <VisualState x:Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="#F2C9B0" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateGroupList>
+                        </VisualStateManager.VisualStateGroups>
+                        <Label Text="{Binding Text}" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="5" Text="Подтвердить запись" Command="{Binding ConfirmCommand}" />
+    </Grid>
+</ContentPage>

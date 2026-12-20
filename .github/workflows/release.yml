@@ -1,0 +1,67 @@
+name: Release
+
+# Запуск вручную: вкладка Actions -> Release -> Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Номер версии
+        required: true
+        default: v1.0
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: 21
+
+      # Чтобы использовался именно .NET 10, даже если на сервере есть более новый
+      - name: Select .NET 10
+        run: |
+          $sdk = dotnet --list-sdks | ForEach-Object { $_.Split(' ')[0] } | Where-Object { $_ -like '10.0.*' } | Select-Object -Last 1
+          dotnet new globaljson --sdk-version $sdk --force
+          dotnet --version
+
+      - name: Install MAUI
+        run: dotnet workload install maui
+
+      - name: Install Android SDK parts
+        continue-on-error: true
+        run: dotnet build ShootingClub/ShootingClub.csproj -t:InstallAndroidDependencies -f net10.0-android "-p:AndroidSdkDirectory=$env:ANDROID_HOME" -p:AcceptAndroidSDKLicenses=true
+
+      - name: Build Android
+        run: |
+          dotnet publish ShootingClub/ShootingClub.csproj -f net10.0-android -c Release -p:AndroidPackageFormat=apk
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $apk = Get-ChildItem ShootingClub/bin/Release/net10.0-android -Recurse -Filter *-Signed.apk | Select-Object -First 1
+          if (-not $apk) { throw 'APK not found' }
+          Copy-Item $apk.FullName ShootingClub.apk
+
+      - name: Build Windows
+        run: |
+          dotnet publish ShootingClub/ShootingClub.csproj -f net10.0-windows10.0.19041.0 -c Release -p:RuntimeIdentifierOverride=win-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          Compress-Archive -Path ShootingClub/bin/Release/net10.0-windows10.0.19041.0/win-x64/publish/* -DestinationPath ShootingClub-Windows.zip
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create $env:VERSION ShootingClub.apk ShootingClub-Windows.zip --title "Стрелковый клуб «Рубеж» $env:VERSION" --notes "Вход для показа: 89000000000, пароль demo123"

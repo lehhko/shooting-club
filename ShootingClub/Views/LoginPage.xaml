@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ShootingClub.ViewModels"
+             x:Class="ShootingClub.Views.LoginPage"
+             x:DataType="vm:LoginViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Вход">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,64,24,24" Spacing="14">
+
+            <Label Text="Стрелковый клуб «Рубеж»" Style="{StaticResource TitleLabel}" />
+            <Label Text="Запись на занятия и тренировки" Style="{StaticResource MutedLabel}" Margin="0,0,0,16" />
+
+            <!-- Поле видно только при регистрации -->
+            <Entry Placeholder="Имя и фамилия"
+                   Text="{Binding FullName}"
+                   IsVisible="{Binding IsRegistration}" />
+
+            <Entry Placeholder="Телефон"
+                   Keyboard="Telephone"
+                   Text="{Binding Phone}" />
+
+            <Entry Placeholder="Пароль"
+                   IsPassword="True"
+                   Text="{Binding Password}" />
+
+            <HorizontalStackLayout IsVisible="{Binding IsRegistration}" Spacing="4">
+                <CheckBox IsChecked="{Binding IsAdult}" Color="{StaticResource Accent}" />
+                <Label Text="Мне исполнилось 18 лет" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+
+            <Label Text="{Binding ErrorText}" TextColor="#B3261E" FontSize="14" />
+
+            <Button Text="{Binding SubmitText}" Command="{Binding SubmitCommand}" />
+            <Button Text="{Binding SwitchText}" Command="{Binding SwitchModeCommand}"
+                    Style="{StaticResource LinkButton}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

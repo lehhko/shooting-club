@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:ShootingClub.ViewModels"
+             x:Class="ShootingClub.Views.ServiceDetailsPage"
+             x:DataType="vm:ServiceDetailsViewModel"
+             Title="Об услуге">
+    <Grid RowDefinitions="*,Auto" Padding="16" RowSpacing="12">
+        <ScrollView>
+            <VerticalStackLayout Spacing="12">
+                <Label Text="{Binding Service.Name}" Style="{StaticResource TitleLabel}" />
+                <Label Text="{Binding Service.Description}" LineHeight="1.3" />
+
+                <Border Style="{StaticResource Card}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" RowSpacing="10">
+                        <Label Text="Длительность" Style="{StaticResource MutedLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Service.DurationMinutes, StringFormat='{0} мин'}" />
+                        <Label Grid.Row="1" Text="Стоимость" Style="{StaticResource MutedLabel}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Service.Price, StringFormat='{0} ₽'}" />
+                    </Grid>
+                </Border>
+
+                <Label Text="Возьмите с собой документ, удостоверяющий личность. Придите за 15 минут до начала."
+                       Style="{StaticResource MutedLabel}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <Button Grid.Row="1" Text="Записаться" Command="{Binding BookCommand}" />
+    </Grid>
+</ContentPage>
